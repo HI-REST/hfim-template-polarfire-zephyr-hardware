@@ -27,9 +27,13 @@ RUN cd /opt \
     && cd "zephyr-sdk-${ZEPHYR_SDK}" \
     && curl -fsSL "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK}/toolchain_linux-x86_64_riscv64-zephyr-elf.tar.xz" | tar -xJ
 
+# The tag as well as the commit: Zephyr's boot banner is `git describe`, so
+# without the tag the image would print the commit and build another ELF
+# than a native checkout of v4.0.0.
 RUN git init -q /opt/zephyr \
-    && git -C /opt/zephyr fetch -q --depth 1 https://github.com/zephyrproject-rtos/zephyr "${ZEPHYR_COMMIT}" \
-    && git -C /opt/zephyr checkout -q FETCH_HEAD \
+    && git -C /opt/zephyr fetch -q --depth 1 https://github.com/zephyrproject-rtos/zephyr "refs/tags/v4.0.0:refs/tags/v4.0.0" \
+    && test "$(git -C /opt/zephyr rev-parse 'v4.0.0^{commit}')" = "${ZEPHYR_COMMIT}" \
+    && git -C /opt/zephyr checkout -q v4.0.0 \
     && python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir -q -r /opt/zephyr/scripts/requirements-base.txt
 
