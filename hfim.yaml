@@ -10,7 +10,7 @@ description: >-
   is loaded over JTAG for every run.
 
 # 1.14: configuration in campaigns that include each other.
-core: ">=1.14,<2"
+core: ">=1.15,<2"
 
 board: board.yaml
 
