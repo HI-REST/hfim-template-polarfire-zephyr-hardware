@@ -1,0 +1,62 @@
+# FIM Board Specification: Microchip PolarFire SoC Discovery Kit
+# (MPFS095T), the physical board, run by hfim-core's hardware backend.
+#
+# Measured on the board (2026-10-21, phase HW-3) through the embedded
+# FlashPro5 and Debian's OpenOCD 0.12.0 (probe/): JTAG idcode 0x0f8181cf
+# (MPFS095), 5 harts (E51 RV64IMAC, U54 RV64IMAFDC), 10 hardware triggers
+# per U54, dcsr.stopcount = stoptime = 0 (counters run while halted).
+
+board:
+  name: "PolarFire SoC Discovery Kit"
+  vendor: "Microchip"
+  soc: "MPFS095T"
+  architecture: "riscv64"
+  notes: >-
+    One E51 monitor core plus four U54 application cores. The E51 runs
+    Microchip's HSS from eNVM, which trains the DDR at every reset. Zephyr
+    runs SMP on the U54s, loaded over JTAG into low DDR.
+
+cpu:
+  cores: 5
+  clusters: 2
+  harts:
+    - {hart: 0, core: "E51", cluster: 0, role: "monitor, runs the HSS"}
+    - {hart: 1, core: "U54_1", cluster: 1, role: "application"}
+    - {hart: 2, core: "U54_2", cluster: 1, role: "application"}
+    - {hart: 3, core: "U54_3", cluster: 1, role: "application"}
+    - {hart: 4, core: "U54_4", cluster: 1, role: "application"}
+
+hardware:
+  station: pf-discovery
+  debug:
+    host: 127.0.0.1
+    # One GDB port per U54, no `target smp` (probe/mpfs-per-hart.cfg); the
+    # E51 (port 3333) keeps running the HSS and is not in the cluster.
+    ports: [3344, 3355, 3366, 3377]
+    probe_targets: [mpfs.u54_1, mpfs.u54_2, mpfs.u54_3, mpfs.u54_4]
+    halt_command: "{target} arp_halt"
+    step: "step"
+    cluster: 1
+    halt: group
+    breakpoints: hardware
+    counter: minstret
+    boot_timeout: 30
+  probe:
+    managed: true
+    config: probe/mpfs-per-hart.cfg
+  # The image goes into low DDR over JTAG; every U54 starts at its entry.
+  load: {method: gdb_load}
+  reset:
+    # OpenOCD's reset is a full system reset: the HSS reboots and trains
+    # the DDR (about 3.5 s; idle at its prompt by 5 s), so the U54s are
+    # halted only after that, or the load would write untrained DDR.
+    soft: {method: gdb, run: "reset run; sleep 6000; mpfs.u54_1 arp_halt; mpfs.u54_2 arp_halt; mpfs.u54_3 arp_halt; mpfs.u54_4 arp_halt"}
+    # No relay yet (its power pin is missing, 2026-10-21).
+  console:
+    kind: serial
+    # MMUART4, Zephyr's console (FlashPro5 interface 2). Interface 1 is
+    # the HSS console. The serial number names this board; another station
+    # overrides the device in its campaign's hardware: key.
+    device: /dev/serial/by-id/usb-Microsemi_Embedded_FlashPro5_03ARCHUL-if02-port0
+    baud: 115200
+  golden_repeats: 3

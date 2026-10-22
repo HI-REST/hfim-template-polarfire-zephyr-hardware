@@ -1,0 +1,10 @@
+board:
+  name: mpfs_discovery
+  vendor: microchip
+  socs:
+    - name: polarfire
+      variants:
+        - name: polarfire_e51
+          cpucluster: e51
+        - name: polarfire_u54_smp
+          cpucluster: u54

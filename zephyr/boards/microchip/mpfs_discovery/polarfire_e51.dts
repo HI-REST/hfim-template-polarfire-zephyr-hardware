@@ -1,0 +1,19 @@
+/dts-v1/;
+#include "mpfs_discovery_common.dtsi"
+
+/ {
+    model = "E51 Fault Injector";
+
+    cpus {
+        cpu@1 { status = "disabled"; };
+        cpu@2 { status = "disabled"; };
+        cpu@3 { status = "disabled"; };
+        cpu@4 { status = "disabled"; };
+    };
+
+    chosen {
+        zephyr,console = &uart4;
+        zephyr,shell-uart = &uart4;
+        zephyr,sram = &sram1; /* Use L2 LIM for high reliability */
+    };
+};

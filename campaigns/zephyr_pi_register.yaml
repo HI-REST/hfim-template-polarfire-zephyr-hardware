@@ -1,0 +1,26 @@
+# zephyr_pi on the board: register SEU on a U54 when a hart arrives at
+# test_thread(), the function each of the 16 threads runs.
+#
+# Breakpoint mode, not the time trigger: on silicon zephyr_pi is shorter
+# than one resume of the four U54s over the FlashPro5 (0.24 s), so a timed
+# halt lands after fim_exit, and minstret keeps counting while a hart is
+# halted, so no instruction count is exact either.
+
+campaign_name: "zephyr_pi_register"
+description: "register SEU on a U54, Zephyr SMP pi, physical Discovery Kit"
+
+include: [zephyr_pi/zephyr_pi.yaml, shared/discovery.yaml]
+target_core: random
+
+seed: 1234
+num_injections: 20
+
+injection_mode: "breakpoint"
+inject_at_symbol: "test_thread"
+
+target_types: ["register"]
+target_registers: ["x1", "x2", "x8", "x9", "x10", "x11", "x12", "x13", "x14", "x15"]
+fault_model: "single_bit_flip"
+
+timeout: 60
+output_dir: "results/zephyr_pi_register"

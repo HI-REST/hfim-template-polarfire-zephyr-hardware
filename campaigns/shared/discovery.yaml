@@ -1,0 +1,20 @@
+# What every campaign on this board shares: the backend and the probe that
+# reach it, the U54 cluster, and how a Zephyr crash reads. The board itself
+# (harts, debug ports, reset, console) is board.yaml's hardware section.
+# A key a campaign states itself wins over the same key here.
+
+simulator_backend: hardware
+# OpenOCD 0.12.0 with the upstream FlashPro5 and MPFS support, one GDB port
+# per hart (probe/). No Microchip fpServer needed.
+probe: "hfim-probe-openocd-mpfs@0.12.0"
+probe_manifest: "probe"
+gdb_path: "gdb-multiarch"
+arch: riscv64
+
+# The 4 U54s run Zephyr; the E51 (cluster 0) keeps running the HSS and is
+# never halted. Which U54 a fault hits is each campaign's target_core.
+num_cores: 4
+target_cluster: 1
+
+# Zephyr prints this and halts the CPU on an unhandled exception.
+crash_patterns: ["ZEPHYR FATAL ERROR"]

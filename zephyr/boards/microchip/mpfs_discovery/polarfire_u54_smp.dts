@@ -1,0 +1,16 @@
+/dts-v1/;
+#include "mpfs_discovery_common.dtsi"
+
+/ {
+    model = "U54 SMP Recovery App";
+
+    cpus {
+        cpu@0 { status = "disabled"; };
+    };
+
+    chosen {
+        zephyr,console = &uart1;
+        zephyr,shell-uart = &uart1;
+        zephyr,sram = &sram1;
+    };
+};

@@ -1,0 +1,41 @@
+# What this template is, and what it needs to run.
+# `hfim doctor` reads this and tells you what is missing.
+
+template: hfim-template-polarfire-zephyr-hardware
+version: 0.1.0
+description: >-
+  Microchip PolarFire SoC Discovery Kit, Zephyr SMP on the 4 U54 cores,
+  on the physical board through its embedded FlashPro5 and OpenOCD
+  (hardware backend). The HSS stays in the board's eNVM; the Zephyr image
+  is loaded over JTAG for every run.
+
+# 1.14: configuration in campaigns that include each other.
+core: ">=1.14,<2"
+
+board: board.yaml
+
+# hfim run and hfim build compile a benchmark with this command. It runs
+# in a Docker image it defines (tools/Dockerfile.build) unless ZEPHYR_BASE
+# is set. See README.md "Build".
+build: tools/build.sh
+build_inputs:
+  - benchmarks/common
+  - zephyr
+  - tools/build.sh
+  - tools/Dockerfile.build
+
+# The compilers, by what they are. With ZEPHYR_BASE unset the build runs in
+# the image tools/Dockerfile.build defines, identified by that file's
+# content. With ZEPHYR_BASE set it runs on this machine's own toolchain,
+# identified by the compiler binary, Zephyr's commit and west's version,
+# never by their install paths.
+toolchain:
+  image: tools/Dockerfile.build
+  native_when: ZEPHYR_BASE
+  native:
+    binaries:
+      - ${ZEPHYR_SDK_INSTALL_DIR}/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc
+    git:
+      - ${ZEPHYR_BASE}
+    commands:
+      - ${ZEPHYR_PYTHON} -m west --version

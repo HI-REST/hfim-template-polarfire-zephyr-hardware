@@ -1,0 +1,21 @@
+/dts-v1/;
+#include "mpfs_discovery_common.dtsi"
+
+/ {
+    compatible = "microchip,mpfs-disco-kit", "microchip,mpfs";
+
+    cpus {
+        cpu@0 { status = "disabled"; }; /* E51 is disabled here */
+        cpu@1 { status = "okay"; };
+        cpu@2 { status = "okay"; };
+        cpu@3 { status = "okay"; };
+        cpu@4 { status = "okay"; };
+    };
+
+    chosen {
+        zephyr,console = &uart4;       /* U54 Application Console */
+        zephyr,shell-uart = &uart4;
+        zephyr,flash = &u54_ram;       /* Map U54 code to 0x90000000 */
+        zephyr,sram = &u54_ram;        
+    };
+};

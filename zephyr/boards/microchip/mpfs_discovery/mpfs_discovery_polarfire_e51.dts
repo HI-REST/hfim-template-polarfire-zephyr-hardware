@@ -1,0 +1,20 @@
+/dts-v1/;
+#include "mpfs_discovery_common.dtsi"
+
+/ {
+    compatible = "microchip,mpfs-disco-kit", "microchip,mpfs";
+
+    cpus {
+        cpu@1 { status = "disabled"; };
+        cpu@2 { status = "disabled"; };
+        cpu@3 { status = "disabled"; };
+        cpu@4 { status = "disabled"; };
+    };
+
+    chosen {
+        zephyr,console = &uart1;      /* E51 Injector Console */
+        zephyr,shell-uart = &uart1;
+        zephyr,flash = &e51_ram;
+        zephyr,sram = &e51_ram;
+    };
+};

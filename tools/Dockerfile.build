@@ -1,0 +1,44 @@
+# Everything tools/build.sh needs, so a machine with only Docker can build
+# this template's benchmarks. build.sh builds this image and runs itself
+# inside it when ZEPHYR_BASE is not set; nobody has to call docker by hand.
+#
+#   Zephyr       v4.0.0, no west modules (the Discovery Kit U54 build uses
+#                none; the board files come from ../zephyr/boards)
+#   Zephyr SDK   0.16.8, the riscv64-zephyr-elf toolchain only
+#   host tools   cmake, ninja, gperf, dtc for Zephyr
+# No HSS build: on the board the HSS is already in eNVM, and the image is
+# loaded over JTAG.
+# It runs as the caller's uid, so Zephyr's cache goes to /tmp
+# (XDG_CACHE_HOME), not into /opt/zephyr.
+FROM debian:bookworm-slim
+
+# v4.0.0
+ARG ZEPHYR_COMMIT=8469084dfae85f854555f0607f2c838dad097235
+ARG ZEPHYR_SDK=0.16.8
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates curl git xz-utils file \
+        cmake ninja-build gperf device-tree-compiler \
+        python3 python3-venv binutils \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN cd /opt \
+    && curl -fsSL "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK}/zephyr-sdk-${ZEPHYR_SDK}_linux-x86_64_minimal.tar.xz" | tar -xJ \
+    && cd "zephyr-sdk-${ZEPHYR_SDK}" \
+    && curl -fsSL "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK}/toolchain_linux-x86_64_riscv64-zephyr-elf.tar.xz" | tar -xJ
+
+RUN git init -q /opt/zephyr \
+    && git -C /opt/zephyr fetch -q --depth 1 https://github.com/zephyrproject-rtos/zephyr "${ZEPHYR_COMMIT}" \
+    && git -C /opt/zephyr checkout -q FETCH_HEAD \
+    && python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir -q -r /opt/zephyr/scripts/requirements-base.txt
+
+# The build runs as the caller's uid, not the owner of /opt/zephyr; without
+# this git refuses the tree and Zephyr's version carries no commit.
+RUN git config --system --add safe.directory '*'
+
+ENV ZEPHYR_BASE=/opt/zephyr \
+    ZEPHYR_SDK_INSTALL_DIR=/opt/zephyr-sdk-${ZEPHYR_SDK} \
+    ZEPHYR_PYTHON=/opt/venv/bin/python3 \
+    ZEPHYR_MODULES= \
+    XDG_CACHE_HOME=/tmp

@@ -1,0 +1,115 @@
+# hfim-template-polarfire-zephyr-hardware
+
+Fault injection on the physical Microchip PolarFire SoC Discovery Kit
+(MPFS095T): Zephyr SMP on the four U54 cores, driven by hfim-core's
+`hardware` backend through the board's embedded FlashPro5 and OpenOCD.
+
+The QEMU model of the same SoC and software is
+`hfim-template-polarfire-zephyr-qemu`.
+
+## How a run works
+
+- **The station** is the Linux machine the board is plugged into by USB
+  (connector J4). The one USB cable carries JTAG and three UARTs.
+- **The probe** is OpenOCD 0.12.0 as Debian ships it, with the two configs
+  in `probe/`. Each hart gets its own GDB port: E51 3333, U54_1 to U54_4
+  3344/3355/3366/3377. Microchip's SoftConsole OpenOCD and its fpServer
+  are not needed.
+- **Every run starts from a reset.** OpenOCD resets the whole SoC. The HSS
+  in eNVM boots again on the E51 and trains the DDR. Then hfim halts the
+  four U54s, loads the Zephyr image into low DDR over JTAG and starts them
+  at its entry. The E51 keeps running the HSS and is never halted.
+- **Injection** is in breakpoint mode. A hardware breakpoint on a symbol
+  stops the four U54s together, at a hart's arrival there. One register
+  bit of the target U54 is flipped, and the run goes on to `fim_exit`.
+  Counters keep running while a hart is halted (dcsr.stopcount = 0), so
+  no instruction count is exact on this board.
+- **The console** is MMUART4 on FlashPro5 interface 2. Interface 1 is the
+  HSS's console.
+
+## Set up a station
+
+On Debian 12/13 or Ubuntu:
+
+```bash
+tools/station/setup.sh            # check: one line per need, changes nothing
+tools/station/setup.sh --apply    # install what is missing (asks for sudo)
+```
+
+`--apply` installs these:
+- OpenOCD, gdb-multiarch and the build tools;
+- the kernel headers (from backports when the kernel came from there);
+- the `ftdi_sio` fix through DKMS, which the stock driver needs to bind
+  the FlashPro5's UARTs (`tools/station/ftdi_sio/`);
+- the udev rule `70-hfim-flashpro5.rules`;
+- the `plugdev` and `dialout` groups.
+
+Log in again after a group change. With Secure Boot on, the DKMS key must
+be enrolled once (the check says how).
+
+Then install hfim-core 1.14 or newer.
+
+## Build
+
+`hfim run` builds a benchmark when it needs one, with `tools/build.sh`.
+The build has two modes:
+- **Docker.** With `ZEPHYR_BASE` unset, it builds in the image
+  `tools/Dockerfile.build` defines (Zephyr v4.0.0, SDK 0.16.8). That
+  needs Docker usable by your user.
+- **Native.** Install the same pins once, without Docker:
+
+  ```bash
+  tools/station/native_toolchain.sh          # into ~/hfim-tools
+  export ZEPHYR_BASE=... ZEPHYR_SDK_INSTALL_DIR=... ZEPHYR_PYTHON=...   # as it prints
+  ```
+
+Zephyr v4.0.0 has no Discovery Kit. The board files come from
+`zephyr/boards/`.
+
+The image is linked at 0x81200000. That is inside the 32 MiB of low DDR
+the HSS maps, which the board's default 0x90000000 is not
+(`zephyr/discovery_u54.conf`).
+
+The ELF does not depend on where the repository or the toolchain sit:
+two checkouts build the same file.
+
+## Run
+
+```bash
+hfim run campaigns/zephyr_pi_register.yaml --local --workers 1
+```
+
+One board runs one injection at a time.
+
+The first run measures the golden: three runs, the window from
+`fim_init` to `fim_exit`, and the arrivals at the breakpoint symbol.
+
+An injection takes about 13 s when masked. It takes about 69 s when it
+crashes or hangs, because then the run waits for the campaign's
+`timeout`.
+
+## Campaigns
+
+Campaigns include their shared settings:
+- `campaigns/shared/discovery.yaml` has the backend, the probe and the
+  U54 cluster;
+- `campaigns/<benchmark>/<benchmark>.yaml` has the benchmark, its ELF and
+  its observables.
+
+A key a campaign states itself wins.
+
+Another Discovery Kit has another FlashPro5 serial. Set its console in
+the campaign:
+
+```yaml
+hardware:
+  console:
+    device: /dev/serial/by-id/usb-Microsemi_Embedded_FlashPro5_<SERIAL>-if02-port0
+```
+
+## Limits
+
+- No power cycle yet: the reset is OpenOCD's system reset. A board that
+  stops answering JTAG needs its USB cable replugged.
+- Only the U54s are targets. Injecting into the E51 would disturb the HSS
+  and its watchdog service.

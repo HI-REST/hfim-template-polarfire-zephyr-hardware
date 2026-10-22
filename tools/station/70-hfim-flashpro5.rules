@@ -1,0 +1,8 @@
+# The Discovery Kit's embedded FlashPro5 (FT4232H, 1514:2008).
+# Interface 0 is JTAG, opened by OpenOCD through libusb: the plugdev group
+# and the seat's user may open the device.
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1514", ATTRS{idProduct}=="2008", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+# Interfaces 1-3 are UARTs, bound by the patched ftdi_sio (ftdi_sio/):
+# if01 the HSS console, if02 Zephyr's (MMUART4), if03 unused. Each also
+# appears under /dev/serial/by-id/, which board.yaml names.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1514", ATTRS{idProduct}=="2008", MODE="0660", GROUP="dialout"
