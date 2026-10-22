@@ -14,6 +14,11 @@ core: ">=1.14,<2"
 
 board: board.yaml
 
+# The GDB server in front of the board: the system's OpenOCD 0.12 (no
+# Microchip fpServer), started with this board's config, probe/
+# mpfs-per-hart.cfg. `hfim setup` installs the package into $HFIM_HOME.
+probe: hfim-probe-openocd@0.12.0
+
 # hfim run and hfim build compile a benchmark with this command. It runs
 # in a Docker image it defines (tools/Dockerfile.build) unless ZEPHYR_BASE
 # is set. See README.md "Build".

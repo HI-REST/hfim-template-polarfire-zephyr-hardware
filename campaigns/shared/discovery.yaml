@@ -3,11 +3,8 @@
 # (harts, debug ports, reset, console) is board.yaml's hardware section.
 # A key a campaign states itself wins over the same key here.
 
+# The probe is the template's pin (hfim.yaml), hfim-probe-openocd.
 simulator_backend: hardware
-# OpenOCD 0.12.0 with the upstream FlashPro5 and MPFS support, one GDB port
-# per hart (probe/). No Microchip fpServer needed.
-probe: "hfim-probe-openocd-mpfs@0.12.0"
-probe_manifest: "probe"
 gdb_path: "gdb-multiarch"
 arch: riscv64
 

@@ -11,8 +11,9 @@ The QEMU model of the same SoC and software is
 
 - **The station** is the Linux machine the board is plugged into by USB
   (connector J4). The one USB cable carries JTAG and three UARTs.
-- **The probe** is OpenOCD 0.12.0 as Debian ships it, with the two configs
-  in `probe/`. Each hart gets its own GDB port: E51 3333, U54_1 to U54_4
+- **The probe** is OpenOCD 0.12.0 as Debian ships it, through the probe
+  package `hfim-probe-openocd` that `hfim.yaml` pins, with this board's two
+  configs in `probe/`. Each hart gets its own GDB port: E51 3333, U54_1 to U54_4
   3344/3355/3366/3377. Microchip's SoftConsole OpenOCD and its fpServer
   are not needed.
 - **Every run starts from a reset.** OpenOCD resets the whole SoC. The HSS
@@ -29,10 +30,11 @@ The QEMU model of the same SoC and software is
 
 ## Set up a station
 
-Install hfim-core 1.14 or newer, then, in this repository:
+Install hfim-core, then, in this repository:
 
 ```bash
-hfim doctor
+hfim setup     # installs the probe package the template pins into ~/.hfim
+hfim doctor    # checks the station, below
 ```
 
 Its `station:` section checks what `board.yaml` lists under
