@@ -52,5 +52,8 @@ if ! "$VENV/bin/python3" -m west --version >/dev/null 2>&1; then
     "$VENV/bin/pip" install -q -r "$ZEPHYR/scripts/requirements-base.txt"
 fi
 
-echo "ok: native toolchain in $DIR. Build with:"
-echo "  export ZEPHYR_BASE=$ZEPHYR ZEPHYR_SDK_INSTALL_DIR=$SDK_DIR ZEPHYR_PYTHON=$VENV/bin/python3"
+# The variables tools/build.sh reads, in one file a shell sources.
+printf 'export ZEPHYR_BASE=%s\nexport ZEPHYR_SDK_INSTALL_DIR=%s\nexport ZEPHYR_PYTHON=%s\n' \
+    "$ZEPHYR" "$SDK_DIR" "$VENV/bin/python3" > "$DIR/env.sh"
+echo "ok: native toolchain in $DIR. Before building: . $DIR/env.sh"
+echo "    (or add that line to ~/.bashrc)"

@@ -92,7 +92,7 @@ done
 if command -v hfim >/dev/null; then
     ok "hfim: $(hfim --version 2>&1 | tail -1)"
 else
-    miss "hfim on PATH" "install hfim-core 1.14 or newer (see the hfim install guide)"
+    miss "hfim on PATH" "install hfim-core 1.14 or newer (see the hfim install guide), or put its venv's bin on PATH"
 fi
 if docker info >/dev/null 2>&1; then
     ok "docker (tools/build.sh builds in its image)"
@@ -100,7 +100,7 @@ elif [ -n "${ZEPHYR_BASE:-}" ] && [ -n "${ZEPHYR_SDK_INSTALL_DIR:-}" ] && [ -n "
     ok "native toolchain: ZEPHYR_BASE=$ZEPHYR_BASE"
 else
     miss "a way to build: docker usable by $USER, or ZEPHYR_BASE, ZEPHYR_SDK_INSTALL_DIR and ZEPHYR_PYTHON set" \
-         "sudo usermod -aG docker $USER, or tools/station/native_toolchain.sh and export the variables it prints"
+         "sudo usermod -aG docker $USER, or tools/station/native_toolchain.sh, then . ~/hfim-tools/env.sh"
 fi
 
 # --- the board (reported, not required) ---------------------------------------

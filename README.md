@@ -60,7 +60,7 @@ The build has two modes:
 
   ```bash
   tools/station/native_toolchain.sh          # into ~/hfim-tools
-  export ZEPHYR_BASE=... ZEPHYR_SDK_INSTALL_DIR=... ZEPHYR_PYTHON=...   # as it prints
+  . ~/hfim-tools/env.sh                      # the variables it wrote
   ```
 
 Zephyr v4.0.0 has no Discovery Kit. The board files come from
