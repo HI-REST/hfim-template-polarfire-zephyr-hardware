@@ -29,25 +29,26 @@ The QEMU model of the same SoC and software is
 
 ## Set up a station
 
-On Debian 12/13 or Ubuntu:
+Install hfim-core 1.14 or newer, then, in this repository:
 
 ```bash
-tools/station/setup.sh            # check: one line per need, changes nothing
-tools/station/setup.sh --apply    # install what is missing (asks for sudo)
+hfim doctor
 ```
 
-`--apply` installs these:
-- OpenOCD, gdb-multiarch and the build tools;
-- the kernel headers (from backports when the kernel came from there);
-- the `ftdi_sio` fix through DKMS, which the stock driver needs to bind
-  the FlashPro5's UARTs (`tools/station/ftdi_sio/`);
-- the udev rule `70-hfim-flashpro5.rules`;
-- the `plugdev` and `dialout` groups.
+Its `station:` section checks what `board.yaml` lists under
+`hardware.host`:
+- the packages (OpenOCD, gdb-multiarch, and for the driver dkms and the
+  running kernel's headers);
+- the `ftdi_sio` fix, built through DKMS from `station/ftdi_sio/`. The
+  stock driver leaves the FlashPro5's UARTs unbound;
+- the udev rule `station/70-hfim-flashpro5.rules`;
+- the `plugdev` and `dialout` groups;
+- the board on USB and its console device.
 
-Log in again after a group change. With Secure Boot on, the DKMS key must
-be enrolled once (the check says how).
-
-Then install hfim-core 1.14 or newer.
+hfim changes nothing on the machine. Each missing need comes with the
+exact command that fixes it, `sudo` included, to paste or hand to whoever
+administers the machine. Log in again after a group change. A kernel from
+backports has its headers there too.
 
 ## Build
 
@@ -56,12 +57,10 @@ The build has two modes:
 - **Docker.** With `ZEPHYR_BASE` unset, it builds in the image
   `tools/Dockerfile.build` defines (Zephyr v4.0.0, SDK 0.16.8). That
   needs Docker usable by your user.
-- **Native.** Install the same pins once, without Docker:
-
-  ```bash
-  tools/station/native_toolchain.sh          # into ~/hfim-tools
-  . ~/hfim-tools/env.sh                      # the variables it wrote
-  ```
+- **Native.** With `ZEPHYR_BASE` set, it uses your own toolchain:
+  Zephyr v4.0.0, the Zephyr SDK 0.16.8 (`ZEPHYR_SDK_INSTALL_DIR`) and a
+  Python with west (`ZEPHYR_PYTHON`). hfim identifies it by the compiler
+  binary, Zephyr's commit and west's version (`toolchain:` in hfim.yaml).
 
 Zephyr v4.0.0 has no Discovery Kit. The board files come from
 `zephyr/boards/`.

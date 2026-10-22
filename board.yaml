@@ -60,3 +60,14 @@ hardware:
     device: /dev/serial/by-id/usb-Microsemi_Embedded_FlashPro5_03ARCHUL-if02-port0
     baud: 115200
   golden_repeats: 3
+  # What the machine the board is plugged into needs. `hfim doctor` checks
+  # each one and prints the command that fixes what is missing.
+  host:
+    packages: [openocd, gdb-multiarch]
+    usb: ["1514:2008"]              # the embedded FlashPro5
+    groups: [plugdev, dialout]      # JTAG through libusb; the UARTs
+    udev_rules: [station/70-hfim-flashpro5.rules]
+    # Stock ftdi_sio leaves the FlashPro5's UARTs unbound; this one binds
+    # interfaces 1-3 and leaves interface 0 (JTAG) to OpenOCD.
+    dkms:
+      - {name: ftdi_sio, version: "1", source: station/ftdi_sio}
