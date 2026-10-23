@@ -76,6 +76,10 @@ export LC_ALL=C TZ=UTC
 # has no Discovery Kit. The image goes to 0x81200000, inside the 32 MiB of
 # low DDR the HSS maps (zephyr/discovery_u54.conf).
 ZEPHYR_BUILD="$WORKDIR/zephyr_build"
+# Configured from scratch every time: a CMake cache from the other mode
+# names compilers and a ZEPHYR_BASE that do not exist here. hfim runs this
+# only when an input changed, so nothing is gained by reusing it.
+rm -rf "$ZEPHYR_BUILD"
 cmake -B "$ZEPHYR_BUILD" -S "$SAMPLE_DIR" -GNinja \
     -DBOARD=mpfs_discovery/polarfire/u54 \
     -DBOARD_ROOT="$ROOT/zephyr" \
