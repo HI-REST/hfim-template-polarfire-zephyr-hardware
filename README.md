@@ -9,7 +9,7 @@ The QEMU model of the same SoC and software is
 
 ## Start
 
-On the Linux machine the board is plugged into, with hfim-core 1.15.1 or
+On the Linux machine the board is plugged into, with hfim-core 1.15.2 or
 later installed:
 
 ```bash

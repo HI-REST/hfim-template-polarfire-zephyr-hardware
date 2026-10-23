@@ -9,8 +9,8 @@ description: >-
   (hardware backend). The HSS stays in the board's eNVM; the Zephyr image
   is loaded over JTAG for every run.
 
-# 1.14: configuration in campaigns that include each other.
-core: ">=1.15,<2"
+# 1.15.2: the probe pin, station checks, and pyserial for the serial console.
+core: ">=1.15.2,<2"
 
 board: board.yaml
 
