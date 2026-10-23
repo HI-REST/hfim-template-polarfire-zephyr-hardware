@@ -7,6 +7,24 @@ Fault injection on the physical Microchip PolarFire SoC Discovery Kit
 The QEMU model of the same SoC and software is
 `hfim-template-polarfire-zephyr-qemu`.
 
+## Start
+
+On the Linux machine the board is plugged into, with hfim-core 1.15.1 or
+later installed:
+
+```bash
+hfim init polarfire-zephyr-hardware my-campaigns
+cd my-campaigns
+hfim setup     # the probe package hfim.yaml pins
+hfim doctor    # the station: each missing item with the command that fixes it
+hfim run campaigns/zephyr_pi_register.yaml --local --workers 1
+```
+
+`hfim init` copies this repository into `my-campaigns` as a new git
+repository; campaigns, golden runs and results are made there. The
+sections below explain each step. Documentation:
+https://github.com/HI-REST/hfim-docs/blob/main/boards/polarfire-zephyr-hardware.md
+
 ## How a run works
 
 - **The station** is the Linux machine the board is plugged into by USB
