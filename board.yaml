@@ -41,6 +41,29 @@ hardware:
     breakpoints: hardware
     counter: minstret
     boot_timeout: 30
+  # L2 ECCInjectError (controller base + 0x40) and the four U54 data way
+  # masks (WayMask7/9/11/13). Instruction masks are not injection targets.
+  # The E51 (WayMask5/6, port 3333) stays out of this list: it runs the HSS.
+  # DDR sideband ECC addresses are omitted until a boot image with DDR ECC
+  # is confirmed. No address is built into hfim-core.
+  inject:
+    l2_ecc: 0x02010040
+    l2_waymask: [0x02010838, 0x02010848, 0x02010858, 0x02010868]
+    # WayMask0  0x02010800  DMA
+    # WayMask1  0x02010808  fabric AXI
+    # WayMask2  0x02010810  fabric AXI
+    # WayMask3  0x02010818  fabric AXI
+    # WayMask4  0x02010820  fabric AXI
+    # WayMask5  0x02010828  E51 DCache
+    # WayMask6  0x02010830  E51 ICache
+    # WayMask7  0x02010838  U54_1 DCache
+    # WayMask8  0x02010840  U54_1 ICache
+    # WayMask9  0x02010848  U54_2 DCache
+    # WayMask10 0x02010850  U54_2 ICache
+    # WayMask11 0x02010858  U54_3 DCache
+    # WayMask12 0x02010860  U54_3 ICache
+    # WayMask13 0x02010868  U54_4 DCache
+    # WayMask14 0x02010870  U54_4 ICache
   probe:
     managed: true
     config: probe/mpfs-per-hart.cfg
