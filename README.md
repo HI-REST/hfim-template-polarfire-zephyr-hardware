@@ -1,7 +1,7 @@
 # hfim-template-polarfire-zephyr-hardware
 
 Fault injection on the physical Microchip PolarFire SoC Discovery Kit
-(MPFS095T): Zephyr SMP on the four U54 cores, driven by hfim-core's
+(MPFS095T): Zephyr SMP on the four U54 cores, driven by hfim's
 `hardware` backend through the board's embedded FlashPro5 and OpenOCD.
 
 The QEMU model of the same SoC and software is
@@ -9,7 +9,7 @@ The QEMU model of the same SoC and software is
 
 ## Start
 
-On the Linux machine the board is plugged into, with hfim-core 1.15.2 or
+On the Linux machine the board is plugged into, with hfim 1.15.2 or
 later installed:
 
 ```bash
@@ -22,8 +22,9 @@ hfim run campaigns/zephyr_pi_register.yaml --local --workers 1
 
 `hfim init` copies this repository into `my-campaigns` as a new git
 repository; campaigns, golden runs and results are made there. The
-sections below explain each step. Documentation:
-https://github.com/HI-REST/hfim-docs/blob/main/boards/polarfire-zephyr-hardware.md
+sections below explain each step. The documentation covers the
+[hardware backend](https://hi-rest.github.io/hfim/backends/hardware.html)
+and the [boards](https://hi-rest.github.io/hfim/boards/README.html).
 
 ## How a run works
 
@@ -48,7 +49,7 @@ https://github.com/HI-REST/hfim-docs/blob/main/boards/polarfire-zephyr-hardware.
 
 ## Set up a station
 
-Install hfim-core, then, in this repository:
+Install hfim, then, in this repository:
 
 ```bash
 hfim setup     # installs the probe package the template pins into ~/.hfim

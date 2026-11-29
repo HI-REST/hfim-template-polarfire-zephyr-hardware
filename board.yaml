@@ -1,7 +1,7 @@
 # FIM Board Specification: Microchip PolarFire SoC Discovery Kit
-# (MPFS095T), the physical board, run by hfim-core's hardware backend.
+# (MPFS095T), the physical board, run by hfim's hardware backend.
 #
-# Measured on the board (2026-10-21, phase HW-3) through the embedded
+# Measured on the board through the embedded
 # FlashPro5 and Debian's OpenOCD 0.12.0 (probe/): JTAG idcode 0x0f8181cf
 # (MPFS095), 5 harts (E51 RV64IMAC, U54 RV64IMAFDC), 10 hardware triggers
 # per U54, dcsr.stopcount = stoptime = 0 (counters run while halted).
@@ -45,7 +45,7 @@ hardware:
   # masks (WayMask7/9/11/13). Instruction masks are not injection targets.
   # The E51 (WayMask5/6, port 3333) stays out of this list: it runs the HSS.
   # DDR sideband ECC addresses are omitted until a boot image with DDR ECC
-  # is confirmed. No address is built into hfim-core.
+  # is confirmed. No address is built into hfim.
   inject:
     l2_ecc: 0x02010040
     l2_waymask: [0x02010838, 0x02010848, 0x02010858, 0x02010868]
@@ -74,7 +74,7 @@ hardware:
     # the DDR (about 3.5 s; idle at its prompt by 5 s), so the U54s are
     # halted only after that, or the load would write untrained DDR.
     soft: {method: gdb, run: "reset run; sleep 6000; mpfs.u54_1 arp_halt; mpfs.u54_2 arp_halt; mpfs.u54_3 arp_halt; mpfs.u54_4 arp_halt"}
-    # No relay yet (its power pin is missing, 2026-10-21).
+    # No power relay is wired, so there is no hard power cycle.
   console:
     kind: serial
     # MMUART4, Zephyr's console (FlashPro5 interface 2). Interface 1 is
