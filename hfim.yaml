@@ -2,7 +2,7 @@
 # `hfim doctor` reads this and tells you what is missing.
 
 template: hfim-template-polarfire-zephyr-hardware
-version: 0.1.0
+version: 0.1.1
 description: >-
   Microchip PolarFire SoC Discovery Kit, Zephyr SMP on the 4 U54 cores,
   on the physical board through its embedded FlashPro5 and OpenOCD
