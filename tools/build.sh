@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 HI-REST and the HFIM contributors
+# SPDX-License-Identifier: MIT
 # Build a Zephyr SMP benchmark for the 4 U54s of the Discovery Kit: one
 # ELF, loaded over JTAG into low DDR by the hardware backend. Output goes
 # to build/<benchmark>/zephyr.elf, the path the campaigns name.

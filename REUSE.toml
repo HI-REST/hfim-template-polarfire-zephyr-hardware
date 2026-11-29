@@ -1,0 +1,19 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 HI-REST and the HFIM contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "zephyr/boards/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2020-2022 Microchip Technology Inc"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "station/ftdi_sio/fix.patch"
+precedence = "override"
+SPDX-FileCopyrightText = "The Linux kernel contributors"
+SPDX-License-Identifier = "GPL-2.0-only"

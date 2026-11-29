@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 HI-REST and the HFIM contributors
+# SPDX-License-Identifier: MIT
+
 # The Discovery Kit's embedded FlashPro5 (FT4232H, 1514:2008).
 # Interface 0 is JTAG, opened by OpenOCD through libusb: the plugdev group
 # and the seat's user may open the device.

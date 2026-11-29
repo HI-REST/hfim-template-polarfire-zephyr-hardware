@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 HI-REST and the HFIM contributors
+# SPDX-License-Identifier: MIT
 # DKMS PRE_BUILD: the ftdi_sio source of the kernel being built for (its
 # major.minor release in Linus's tree), with fix.patch applied. DKMS sets
 # $kernelver; outside DKMS the running kernel is used.
