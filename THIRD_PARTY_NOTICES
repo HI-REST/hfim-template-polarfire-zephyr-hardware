@@ -1,0 +1,12 @@
+Third-party notices
+
+HFIM's own files in this repository are under the MIT License (LICENSE).
+The following paths keep the terms of their upstream projects.
+
+zephyr/boards/
+  Zephyr board definition derived from Microchip's PolarFire boards
+  Licence: Apache-2.0, Copyright (c) 2020-2022 Microchip Technology Inc, as marked in each file.
+
+station/ftdi_sio/fix.patch
+  modification of the Linux ftdi_sio driver
+  Licence: GPL-2.0, as the Linux kernel. fetch.sh downloads the driver source at build time.
