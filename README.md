@@ -9,7 +9,7 @@ The QEMU model of the same SoC and software is
 
 ## Start
 
-On the Linux machine the board is plugged into, with hfim 1.15.2 or
+On the Linux machine the board is plugged into, with hfim 1.15.5 or
 later installed:
 
 ```bash
@@ -133,3 +133,7 @@ hardware:
   stops answering JTAG needs its USB cable replugged.
 - Only the U54s are targets. Injecting into the E51 would disturb the HSS
   and its watchdog service.
+
+## Changelog
+
+0.1.2 sets the minimum to hfim 1.15.5 and removes the unsupported `hardware.inject` key so HFIM can load the board. The register addresses remain in comments.
