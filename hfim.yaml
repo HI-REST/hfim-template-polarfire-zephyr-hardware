@@ -2,15 +2,15 @@
 # `hfim doctor` reads this and tells you what is missing.
 
 template: hfim-template-polarfire-zephyr-hardware
-version: 0.1.1
+version: 0.1.2
 description: >-
   Microchip PolarFire SoC Discovery Kit, Zephyr SMP on the 4 U54 cores,
   on the physical board through its embedded FlashPro5 and OpenOCD
   (hardware backend). The HSS stays in the board's eNVM; the Zephyr image
   is loaded over JTAG for every run.
 
-# 1.15.2: the probe pin, station checks, and pyserial for the serial console.
-core: ">=1.15.2,<2"
+# Requires the probe pin, station checks, and pyserial for the serial console.
+core: ">=1.15.5,<2"
 
 board: board.yaml
 
